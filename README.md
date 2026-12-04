@@ -4,9 +4,13 @@
 
 ## Abstract
 
-AI generated video detection aims to distinguish synthetic content from real videos. Dense readout aggregates features from pretrained visual encoders into video level representations. However, processing the full token grid mixes subtle temporal cues with redundant scene content, increasing downstream costs and diluting discriminative evidence. To address these challenges, we introduce Punctum, a framework that integrates with a range of pretrained image and video backbones to select the most informative subset of tokens and adapt contextual features for video detection. To identify these tokens while accounting for spatial displacement, we design a spatiotemporal token selection module that prioritizes locations with large residuals after local feature matching across adjacent time slices. To strengthen the temporal cues at these locations, we develop a context-guided evidence adaptation module that refines selected features and uses global video context to guide their fusion across encoder layers. From these fused features, we learn a video representation using labeled source videos and apply real reference scoring in the resulting feature space, treating local deviations from real training representations as evidence of generation. With a reduced token budget, Punctum outperforms both full-token readout and budget-matched uniform sampling, improving detection across multiple pretrained visual encoders.
+AI generated video detection aims to distinguish synthetic content from real videos. Dense readout aggregates features from pretrained visual encoders into video level representations. However, processing the full token grid mixes subtle temporal cues with redundant scene content, increasing downstream costs and diluting discriminative evidence. To address these challenges, we introduce Punctum, a framework that integrates with a range of pretrained image and video backbones to select the most informative subset of tokens and adapt contextual features for video detection. To identify these tokens while accounting for spatial displacement, we design a spatiotemporal token selection module that prioritizes locations with large residuals after local feature matching across adjacent time slices. To strengthen the temporal cues at these locations, we develop a context-guided evidence adaptation module that refines selected features and uses global video context to guide their fusion across encoder layers. From these fused features, we learn a video representation using labeled source videos and apply real reference scoring in the resulting feature space, treating local deviations from real training representations as evidence of generation. Experiments show that Punctum requires only 1.4% of tokens for downstream readout to outperform readout using all tokens and uniform sampling with the same token budget, while consistently improving detection across multiple pretrained visual encoders.
 
 ![Punctum overall framework](assets/overall-framework.png)
+
+## News
+
+- **[2026.12.04]** 🔥 We initiated this project and made both the code and data publicly available as open source.
 
 ## Installation
 
@@ -21,7 +25,16 @@ mkdir -p external
 git clone https://github.com/facebookresearch/vjepa2.git external/vjepa2
 ```
 
-The clone provides the V-JEPA 2.1 model implementation. Download the [Meta ViT-G/16 2B checkpoint](https://dl.fbaipublicfiles.com/vjepa2/vjepa2_1_vitG_384.pt) as `weights/punctum/backbone.pt`. The release archive includes the frozen Q-Former initialization at `weights/punctum/qformer.pt`. For a Git clone with Git LFS, run `git lfs pull` to retrieve it.
+The clone provides the V-JEPA 2.1 model implementation.
+
+### Model weights
+
+Place both checkpoints in `weights/punctum/` before training.
+
+| File | Source |
+| --- | --- |
+| `backbone.pt` | Download the [official V-JEPA 2.1 ViT-G/16 2B checkpoint](https://dl.fbaipublicfiles.com/vjepa2/vjepa2_1_vitG_384.pt) and save it as `backbone.pt`. |
+| `qformer.pt` | Use the frozen Q-Former initialization distributed with Punctum. The full release archive includes this file. If you downloaded only the source code, obtain it from the project’s release assets. |
 
 ## Training
 
