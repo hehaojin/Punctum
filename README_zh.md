@@ -77,6 +77,22 @@ git clone https://github.com/facebookresearch/dinov2.git external/dinov2
 python -m punctum.encoders --encoder dinov2 --video /path/to/video.mp4 --checkpoint /path/to/dinov2_vitg14_reg4_pretrain.pth --source external/dinov2 --output outputs/dinov2_features.npz
 ```
 
+## 📑 引用
+
+如果你在研究中使用本项目的代码或 Punctum 方法，请引用以下论文。
+
+```bibtex
+@misc{he2026punctumselectivetokenextraction,
+    title={Punctum: Selective Token Extraction and Evidence Adaptation for AI-Generated Video Detection},
+    author={Haojin He and Hao Tan and Zichang Tan and Ajian Liu and Sergio Escalera and Jun Wan},
+    year={2026},
+    eprint={2612.05684},
+    archivePrefix={arXiv},
+    primaryClass={cs.CV},
+    url={https://arxiv.org/abs/2612.05684},
+}
+```
+
 ## 许可证
 
 [Apache License 2.0](LICENSE)
