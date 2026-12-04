@@ -1,8 +1,8 @@
+<h1 align="center">Punctum: Selective Token Extraction and Evidence Adaptation for AI-Generated Video Detection</h1>
+
 <div align="center">
 
-# Punctum: Selective Token Extraction and Evidence Adaptation for AI-Generated Video Detection
-
-[![arXiv 2612.05684](https://img.shields.io/badge/arXiv-2612.05684-b31b1b)](https://arxiv.org/abs/2612.05684) [![Project Page](https://img.shields.io/badge/Project-Page-2563eb)](https://hehaojin.github.io/Punctum-Selective-Token-Extraction-and-Evidence-Adaptation-for-AI-Generated-Video-Detection/) [![Hugging Face Demo](https://img.shields.io/badge/Demo-Hugging%20Face-ffd21e)](https://huggingface.co/spaces/BZCY/Punctum-Demo) [![Apache 2.0 License](https://img.shields.io/badge/License-Apache--2.0-c79918)](LICENSE)
+[![arXiv 2612.05684](https://img.shields.io/badge/arXiv-2612.05684-b31b1b)](https://arxiv.org/abs/2612.05684) [![Project Page](https://img.shields.io/badge/Project-Page-2563eb)](https://hehaojin.github.io/Punctum/) [![Hugging Face Demo](https://img.shields.io/badge/Demo-Hugging%20Face-ffd21e)](https://huggingface.co/spaces/BZCY/Punctum-Demo) [![Apache 2.0 License](https://img.shields.io/badge/License-Apache--2.0-c79918)](LICENSE)
 
 **English** | [中文](README_zh.md)
 
