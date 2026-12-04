@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Punctum — Selective Token Extraction &amp; Evidence Adaptation for AI-Generated Video Detection</title>
+  <meta name="description" content="Punctum detects AI-generated video using just 1.4% of frozen visual encoder tokens through selective spatiotemporal extraction, context-guided adaptation, and real-reference scoring." />
+  <link rel="icon" href="assets/icon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=2" />
+</head>
+<body>
+  <main id="top">
+    <!-- ==================== 1. HERO: FULL-VIEWPORT FLUTED-GLASS BLUE-PINK COVER ==================== -->
+    <section class="hero" id="hero">
+      <!-- Seamless Full-Bleed Light-Mode Fluted Glass + Flowing Glacial-Blue & Sakura-Pink Aurora -->
+      <div class="hero-fluted-backdrop" id="heroFlutedCard" aria-hidden="true">
+        <canvas id="heroFlutedCanvas" class="hero-fluted-canvas"></canvas>
+        <div class="hero-fluted-ribs"></div>
+      </div>
+
+      <div class="hero-cover">
+        <div class="wrap hero-head">
+          <p class="eyebrow hero-eyebrow-anim">Punctum</p>
+          <h1 class="hx hero-title-sweep">
+            <span class="hw" style="--i:0">Straight</span>
+            <span class="hw" style="--i:1">to</span>
+            <span class="hw" style="--i:2">the</span>
+            <span class="hw" style="--i:3">point.</span>
+          </h1>
+          <p class="lede hero-rise-sub">
+            AI-generated video detection by selecting and adapting just <b>1.4% of the tokens</b> from <b>any frozen visual encoder.</b>
+          </p>
+          <nav class="hero-links hero-rise-sub" aria-label="Project resources">
+            <a href="https://arxiv.org/abs/2612.05684" target="_blank" rel="noopener">
+              <img src="assets/arxiv-icon.png" width="20" height="20" alt="">
+              arXiv
+            </a>
+            <a href="https://github.com/hehaojin/Punctum" target="_blank" rel="noopener">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.67-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.97 1.68 2.56 1.2 3.18.92.1-.71.38-1.2.7-1.48-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.19 1.13-2.96-.11-.28-.49-1.4.11-2.92 0 0 .92-.3 3.03 1.13a10.53 10.53 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.76 1.13 2.96 0 4.23-2.57 5.15-5.02 5.43.4.34.75 1.01.75 2.04v3.03c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/>
+              </svg>
+              Code
+            </a>
+            <a href="https://huggingface.co/spaces/BZCY/Punctum-Demo" target="_blank" rel="noopener">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 5.8a1 1 0 0 1 1.5-.86l10.7 6.2a1 1 0 0 1 0 1.72l-10.7 6.2a1 1 0 0 1-1.5-.86Z"/>
+              </svg>
+              Demo
+            </a>
+          </nav>
+        </div>
+        <a href="#highlights" class="hero-scroll-cue" aria-label="Scroll to highlights">
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== 2. GET THE HIGHLIGHTS (GREY BAND) ==================== -->
+    <section class="sec band" id="highlights">
+      <div class="wrap">
+        <div class="headrow rv">
+          <h2 class="hl-head">Get the highlights.</h2>
+        </div>
+      </div>
+
+      <div class="carousel-shell rv">
+        <div class="hl-track" id="hlTrack">
+          <!-- Slide 1: Real Wan Portrait Video (Watermark Cropped) + 3 Metrics -->
+          <article class="hcard">
+            <div class="hcard-copy">
+              <h3>Just 1.4% of the tokens is enough.</h3>
+              <p>Selecting 256 temporal-residual tokens discards 98.6% of redundant background, cutting downstream latency by 35% while outperforming full-grid readout.</p>
+            </div>
+            <div class="hcard-stage hcard-split-video">
+              <div class="hl-video-frame">
+                <video id="hlPortraitVideo" src="assets/videos/portrait.mp4" poster="assets/portrait-poster.png" autoplay muted loop playsinline></video>
+                <canvas id="hlPortraitOverlay" aria-hidden="true"></canvas>
+              </div>
+              <div class="hl-metrics-col">
+                <div class="hl-metric-row">
+                  <span class="hl-m-label">Selected budget</span>
+                  <strong class="hl-m-val mono">256 <small>/ 18,432</small></strong>
+                  <span class="hl-m-sub">1.4% of V-JEPA 2.1 spatiotemporal tokens</span>
+                </div>
+                <div class="hl-metric-row">
+                  <span class="hl-m-label">Downstream forward pass</span>
+                  <strong class="hl-m-val mono hl-blue">36.03 ms</strong>
+                  <span class="hl-m-sub">Down from 55.47 ms (−35% per video)</span>
+                </div>
+                <div class="hl-metric-row">
+                  <span class="hl-m-label">vs. Full-grid readout</span>
+                  <strong class="hl-m-val mono">+3.69 pp</strong>
+                  <span class="hl-m-sub">95.79% vs. 92.10% closed-source AUC</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Slide 2: One-Shot Left-to-Right Dumbbell -->
+          <article class="hcard">
+            <div class="hcard-copy">
+              <h3>Plug and play with any visual encoder.</h3>
+              <p>Without fine-tuning any backbone weights, Punctum plugs directly into image and video encoders and boosts performance across the board.</p>
+            </div>
+            <div class="hcard-stage">
+              <canvas id="hlCanvas2" class="hl-canvas" aria-label="One-shot left-to-right dumbbell comparison across all 7 pretrained visual encoders"></canvas>
+            </div>
+          </article>
+
+          <!-- Slide 3: Top-Down 3D Real-Reference Manifold -->
+          <article class="hcard">
+            <div class="hcard-copy">
+              <h3>Real knows real.</h3>
+              <p>Standardizing features into a compact real-video manifold lets a statistical model identify synthetic videos by their local density away from real data.</p>
+            </div>
+            <div class="hcard-stage hcard-ice-stage">
+              <canvas id="hlCanvas3" class="hl-canvas" aria-label="Top-down 3D wireframe geodesic sphere real-video manifold"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <div class="pager-row">
+          <div class="pager-pill" id="hlPager" role="tablist" aria-label="Highlight slides">
+            <button type="button" class="pager-dot active" data-slide="0" aria-label="Slide 1"><i></i></button>
+            <button type="button" class="pager-dot" data-slide="1" aria-label="Slide 2"><i></i></button>
+            <button type="button" class="pager-dot" data-slide="2" aria-label="Slide 3"><i></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2.5. SELECTIVE TOKEN EXTRACTION (WHITE · 3D SNOWBOARDING SHOWCASE) ==================== -->
+    <section class="sec" id="selection">
+      <div class="wrap">
+        <div class="story-head rv">
+          <p class="eyebrow">Selective token extraction</p>
+          <h2 class="hx">Pick the right patches.<br />Focus on what matters.</h2>
+          <p class="lede">
+            Instead of pooling all 18,432 tokens, Punctum selects just <b>the most informative 1.4%</b> via local temporal matching, <b>cutting latency by 35%</b> while outperforming the full token grid.
+          </p>
+        </div>
+
+        <div class="hero-stage-wrap rv">
+          <div class="hero-deck-card">
+            <div class="hero-deck-stage">
+              <canvas id="tokenExplorerCanvas" aria-label="Choreographed 3D HD snowboarding slice fan, ripple patch selection, and animated temporal optical beams"></canvas>
+            </div>
+
+            <div class="hero-deck-scrubber">
+              <div class="sel-hist-wrap">
+                <div class="sel-hist" id="selHistogram" role="slider" aria-label="Time slice selector" aria-valuemin="0" aria-valuemax="31" aria-valuenow="0" tabindex="0"></div>
+                <div class="sel-hist-axis mono">
+                  <span>0.00 s · Bin 1</span>
+                  <span>1.56 s · Bin 3</span>
+                  <span>3.00 s · Bin 5</span>
+                  <span>4.94 s · Bin 8</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. UNIVERSAL ENCODERS 3D CINEMATIC STAGE (GREY BAND) ==================== -->
+    <section class="sec band" id="encoders">
+      <div class="wrap">
+        <div class="story-head rv">
+          <p class="eyebrow">Universal framework</p>
+          <h2 class="hx">Keep your encoder.<br />Add Punctum.</h2>
+          <p class="lede">
+            Punctum plugs into <b>multiple frozen image and video backbones</b> without modifying pretrained weights. The same lightweight module adapts intermediate features and consistently improves detection accuracy.
+          </p>
+        </div>
+
+        <!-- Apple Segmented 7-Encoder Switcher -->
+        <div class="enc-bar-wrap rv">
+          <div class="enc-seg" id="encoderDock" role="tablist" aria-label="Select one of seven visual encoders">
+            <div class="enc-seg-thumb" id="dockIndicator" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- 3D REAL-FEATURE MULTI-DEPTH OPTICAL LENS ANIMATION -->
+        <div class="enc-studio-card enc-studio-bordered rv">
+          <div class="enc-studio-head">
+            <div class="enc-id-group">
+              <div class="enc-title-line">
+                <h3 id="encName">V-JEPA 2.1</h3>
+                <span class="enc-type-chip mono" id="encModality">Video · ViT-gigantic</span>
+              </div>
+              <p class="enc-subtitle" id="encSpecLine">64f (384px) → 2×16×16 Tubelet → 48× [LN → 3D RoPE Attn → FFN]</p>
+            </div>
+            <div class="enc-score-triplet">
+              <div class="triplet-item">
+                <span class="triplet-k">Original linear head</span>
+                <span class="triplet-v mono" id="encBaseVal">73.33%</span>
+              </div>
+              <div class="triplet-arrow">→</div>
+              <div class="triplet-item">
+                <span class="triplet-k">+ Punctum (Ours)</span>
+                <span class="triplet-v triplet-strong mono" id="encOursVal">95.79%</span>
+              </div>
+              <div class="triplet-delta mono" id="encDeltaPill">+22.46 pp</div>
+            </div>
+          </div>
+
+          <!-- Snowboard-Style 3D Perspective Card-Deck Encoder Extraction Cinema -->
+          <div class="enc-morph-wrap">
+            <div class="enc-stage-bar">
+              <span class="beat-pill mono" id="encBeatPill">1 · Frozen backbone</span>
+              <span class="enc-stage-meta mono" id="encStageMeta">48 layers · Pulls B12, B24, B36, B48 → 1.4% STS</span>
+            </div>
+            <canvas id="encoderMorphCanvas" class="enc-morph-canvas" aria-label="3D perspective animated Transformer layer stack fanning out, extracting 4 real PCA depths, laminating Punctum adapters, and projecting straight optical beams to final AUC"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. REAL-REFERENCE SCORING (WHITE · SILKY 4-STAGE TRANSITIONS!) ==================== -->
+    <section class="sec" id="reference">
+      <div class="wrap">
+        <div class="story-head rv">
+          <p class="eyebrow">Real-reference scoring</p>
+          <h2 class="hx">Real knows real.</h2>
+          <p class="lede">
+            After training, Punctum maps video features onto a <b>standardized real video distribution</b> and uses <b>statistical scoring</b> to detect synthetic videos by their deviation from real data.
+          </p>
+        </div>
+
+        <div class="closer-panel closer-panel-grey rv">
+          <div class="closer-left">
+            <div class="acc-list" id="refStageList">
+              <button type="button" class="acc-pill active" data-ref-stage="0">
+                <div class="acc-head">
+                  <span class="acc-icon" aria-hidden="true"></span>
+                  <span class="acc-title">Extract real video embeddings</span>
+                </div>
+                <div class="acc-body">
+                  <p>After supervised adaptation, we freeze the representation network and average its four Q-Former queries to obtain embeddings for real training videos.</p>
+                  <span class="mono acc-eq">4 queries → z(v) ∈ ℝ⁷⁶⁸</span>
+                </div>
+              </button>
+
+              <button type="button" class="acc-pill" data-ref-stage="1">
+                <div class="acc-head">
+                  <span class="acc-icon" aria-hidden="true"></span>
+                  <span class="acc-title">Standardize feature dimensions</span>
+                </div>
+                <div class="acc-body">
+                  <p>Each embedding dimension is standardized using the mean μ and standard deviation σ estimated from real training videos, forming a compact real reference distribution.</p>
+                  <span class="mono acc-eq">z̃ = (z − μ) / σ · σ = 1.00</span>
+                </div>
+              </button>
+
+              <button type="button" class="acc-pill" data-ref-stage="2">
+                <div class="acc-head">
+                  <span class="acc-icon" aria-hidden="true"></span>
+                  <span class="acc-title">Estimate local density deviation</span>
+                </div>
+                <div class="acc-body">
+                  <p>We construct a Local Outlier Factor model on the standardized real reference, assigning higher anomaly scores to test videos in lower density regions.</p>
+                  <span class="mono acc-eq">LOF · k = 5 real neighbors</span>
+                </div>
+              </button>
+
+              <button type="button" class="acc-pill" data-ref-stage="3">
+                <div class="acc-head">
+                  <span class="acc-icon" aria-hidden="true"></span>
+                  <span class="acc-title">Calibrate the operating threshold</span>
+                </div>
+                <div class="acc-body">
+                  <p>Anomaly scores are calibrated on held out real validation videos, flagging a video as synthetic when its upper tail rank satisfies p<sub>real</sub> ≤ 0.05.</p>
+                  <span class="mono acc-eq">p_real(v) ≤ 0.05 → Generated</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="closer-right">
+            <div class="closer-top-bar">
+              <div class="closer-legend">
+                <span><i class="dot-slate"></i> Real video</span>
+                <span><i class="dot-terra" id="refProbeDot"></i> <span id="refProbeLabel">Test video (AI)</span></span>
+                <span><i class="dot-ring"></i> Fitted real core</span>
+              </div>
+              <div class="seg-track seg-compact" role="tablist" aria-label="Test probe type">
+                <button type="button" class="seg-item active" data-probe="ai">AI-generated probe</button>
+                <button type="button" class="seg-item" data-probe="real">Real video probe</button>
+              </div>
+            </div>
+
+            <div class="closer-canvas-wrap closer-canvas-ice">
+              <canvas id="refManifoldCanvas" aria-label="Interactive top-down 3D Real-Reference LOF Manifold with silky continuous stage transitions"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. MAIN BENCHMARK TABLES FIRST (GREY BAND · EQUAL WIDTH · WEAK -> STRONG) ==================== -->
+    <section class="sec band" id="results">
+      <div class="wrap">
+        <div class="story-head rv">
+          <p class="eyebrow">Experiments</p>
+          <h2 class="hx">Main results.</h2>
+          <p class="lede">
+            Across diverse benchmarks and evaluation protocols, Punctum consistently outperforms prior image and video detectors, <b>achieving state-of-the-art performance</b> across all evaluated suites on <b>AIGVDBench and GenVidBench</b>.
+          </p>
+        </div>
+
+        <div class="ctable rv">
+          <div class="ctable-grid">
+            <button type="button" class="ctable-col active" data-bench="open">
+              <span class="ct-label">AIGVDBench · Open-Source</span>
+              <strong class="ct-num">98.32%</strong>
+              <span class="ct-sub">Mean AUC · 20 test settings</span>
+            </button>
+            <button type="button" class="ctable-col" data-bench="closed">
+              <span class="ct-label">AIGVDBench · Closed-Source</span>
+              <strong class="ct-num">95.79%</strong>
+              <span class="ct-sub">Mean AUC · 11 test settings</span>
+            </button>
+            <button type="button" class="ctable-col" data-bench="gen">
+              <span class="ct-label">GenVidBench</span>
+              <strong class="ct-num">98.56%</strong>
+              <span class="ct-sub">Mean AUC · 4 test settings</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ftile ftile-bordered rv">
+          <div class="ftile-head">
+            <div>
+              <h3 id="benchTitle">AIGVDBench · Open-Source</h3>
+              <p id="benchSub">Trained on real and Open-Sora videos; evaluated across 20 open-source test settings.</p>
+            </div>
+            <div class="ftile-actions">
+              <div class="seg-track seg-compact" id="benchCategoryFilters"></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="clean-table" id="benchTable"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. UNIFIED INFINITE-LOOP ABLATIONS & ANALYSIS MARQUEE (WHITE) ==================== -->
+    <section class="sec" id="ablations">
+      <div class="wrap">
+        <div class="story-head rv">
+          <p class="eyebrow">Ablation studies &amp; design choices</p>
+          <h2 class="hx">Why it works.</h2>
+          <p class="lede">
+            Below we present <b>ablation and efficiency studies</b> examining each module, token budget, spatial partition, readout design, and reference set size in detail.
+          </p>
+        </div>
+      </div>
+
+      <div class="mtrack-wrap rv">
+        <div class="mtrack" id="whyTrack">
+          <!-- Card 1: Animated Module Ablation Progression -->
+          <article class="wtile">
+            <p class="wtile-k">Ablation of core module combinations</p>
+            <div class="wtile-v">+24.44 pp</div>
+            <p class="wtile-p"><b>We ablate all combinations of STS, CEA, and RRS</b>, showing that each module brings a clear gain over the frozen baseline.</p>
+            <div class="wtile-chart">
+              <canvas class="why-anim-canvas" data-chart="table4" aria-label="Interactive module ablation progression"></canvas>
+            </div>
+          </article>
+
+          <!-- Card 2: Interactive All-Blue Head-Spread Convergence -->
+          <article class="wtile">
+            <p class="wtile-k">Training head and statistical scorer sensitivity</p>
+            <div class="wtile-v">0.53 pp</div>
+            <p class="wtile-p"><b>After training, scoring learned embeddings with statistical reference models</b> consistently improves detection performance and ensures stable accuracy across different training heads.</p>
+            <div class="wtile-chart">
+              <canvas class="why-anim-canvas" data-chart="table5" aria-label="Interactive training head and scorer spread convergence"></canvas>
+            </div>
+          </article>
+
+          <!-- Card 3: Interactive Token Budget & Efficiency Scanner Canvas -->
+          <article class="wtile wtile-wide">
+            <p class="wtile-k">Token budget and inference efficiency analysis</p>
+            <div class="wtile-v">95.79%</div>
+            <p class="wtile-p"><b>Selecting the most informative 1.4% of tokens achieves peak accuracy</b> while cutting downstream inference latency by 35%, outperforming both uniform sampling and dense readout.</p>
+            <div class="wtile-chart">
+              <canvas class="why-anim-canvas" data-chart="fig3" aria-label="Interactive token budget and latency curve"></canvas>
+            </div>
+          </article>
+
+          <!-- Card 4: Interactive Spatial Partition Bars -->
+          <article class="wtile">
+            <p class="wtile-k">Spatial partition and regional quota analysis</p>
+            <div class="wtile-v">+2.04 pp</div>
+            <p class="wtile-p"><b>Performance remains stable across spatial partitions</b>, with the 2×2 grid achieving the best balance between local focus and full scene coverage.</p>
+            <div class="wtile-chart">
+              <canvas class="why-anim-canvas" data-chart="fig4" aria-label="Interactive spatial partition bars"></canvas>
+            </div>
+          </article>
+
+          <!-- Card 5: Interactive Q-Former Readout -->
+          <article class="wtile">
+            <p class="wtile-k">Query readout versus mean pooling comparison</p>
+            <div class="wtile-v">+19.54 pp</div>
+            <p class="wtile-p"><b>We compare learnable query readout against mean pooling</b> to examine evidence aggregation. Learnable queries retain localized temporal cues more effectively, leading to substantially higher mean and worst generator AUC.</p>
+            <div class="wtile-chart">
+              <canvas class="why-anim-canvas" data-chart="tableS2" aria-label="Interactive query readout versus mean pooling comparison"></canvas>
+            </div>
+          </article>
+
+          <!-- Card 6: Interactive Compact Reference Bank -->
+          <article class="wtile">
+            <p class="wtile-k">Real reference set size sensitivity analysis</p>
+            <div class="wtile-v">28.6%</div>
+            <p class="wtile-p"><b>Detection remains highly stable across reference set sizes.</b> Even a compact subset of real training videos achieves nearly identical AUC and false positive rate to the full reference bank.</p>
+            <div class="wtile-chart">
+              <canvas class="why-anim-canvas" data-chart="tableS5" aria-label="Interactive reference set size sensitivity curve"></canvas>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sec band paper-sec" id="citation" aria-labelledby="citation-title">
+    <div class="wrap-mid paper-center">
+      <p class="paper-label">Manuscript</p>
+      <h2 class="paper-h2" id="citation-title">Punctum: Selective Token Extraction and Evidence Adaptation for AI-Generated Video Detection</h2>
+      <div class="bib-box bib-box-white">
+        <div class="bib-top">
+          <span class="mono" id="bibtex-label">BibTeX</span>
+          <button class="pill pill-outline bib-copy" id="copyBibBtn" type="button" aria-label="Copy BibTeX">Copy</button>
+        </div>
+        <pre class="bib-code" aria-labelledby="bibtex-label"><code id="bibtexCode">@misc{he2026punctumselectivetokenextraction,
+  title={Punctum: Selective Token Extraction and Evidence Adaptation for AI-Generated Video Detection},
+  author={Haojin He and Hao Tan and Zichang Tan and Ajian Liu and Sergio Escalera and Jun Wan},
+  year={2026},
+  eprint={2612.05684},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2612.05684},
+}</code></pre>
+      </div>
+      <p class="paper-foot-note"><a class="link-blue" href="#top">Back to top <span aria-hidden="true">↑</span></a></p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.bundle.js" defer></script>
+</body>
+</html>
