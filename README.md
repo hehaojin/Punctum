@@ -1,0 +1,69 @@
+# Punctum: Selective Token Extraction and Evidence Adaptation for AI-Generated Video Detection
+
+[**License**](LICENSE) | [**中文**](README_zh.md)
+
+## Abstract
+
+AI generated video detection aims to distinguish synthetic content from real videos. Dense readout aggregates features from pretrained visual encoders into video level representations. However, processing the full token grid mixes subtle temporal cues with redundant scene content, increasing downstream costs and diluting discriminative evidence. To address these challenges, we introduce Punctum, a framework that integrates with a range of pretrained image and video backbones to select the most informative subset of tokens and adapt contextual features for video detection. To identify these tokens while accounting for spatial displacement, we design a spatiotemporal token selection module that prioritizes locations with large residuals after local feature matching across adjacent time slices. To strengthen the temporal cues at these locations, we develop a context-guided evidence adaptation module that refines selected features and uses global video context to guide their fusion across encoder layers. From these fused features, we learn a video representation using labeled source videos and apply real reference scoring in the resulting feature space, treating local deviations from real training representations as evidence of generation. With a reduced token budget, Punctum outperforms both full-token readout and budget-matched uniform sampling, improving detection across multiple pretrained visual encoders.
+
+![Punctum overall framework](assets/overall-framework.png)
+
+## Installation
+
+Use Linux with an NVIDIA GPU that supports BF16. From the project root, create a Python 3.11 Conda environment and install PyTorch with CUDA 12.1 and the project dependencies.
+
+```bash
+conda create -n punctum python=3.11 pip -y
+conda activate punctum
+python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
+python -m pip install -r requirements.txt
+mkdir -p external
+git clone https://github.com/facebookresearch/vjepa2.git external/vjepa2
+```
+
+The clone provides the V-JEPA 2.1 model implementation. Download the [Meta ViT-G/16 2B checkpoint](https://dl.fbaipublicfiles.com/vjepa2/vjepa2_1_vitG_384.pt) as `weights/punctum/backbone.pt`. The release archive includes the frozen Q-Former initialization at `weights/punctum/qformer.pt`. For a Git clone with Git LFS, run `git lfs pull` to retrieve it.
+
+## Training
+
+[AIGVDBench](https://github.com/LongMa-2025/AIGVDBench) | [GenVidBench](https://github.com/genvidbench/GenVidBench)
+
+Prepare CSV manifests with the columns `path,label,generator,split`. Use paths relative to the dataset root. Label real videos `0` and generated videos `1`. Use `train` and `val` for the source manifest and `target` for the test manifest. Include both labels in each split. The `data/` directory includes manifests for AIGVDBench.
+
+```bash
+python -m punctum train --manifest /path/to/source.csv --data-root /path/to/dataset --weights weights/punctum
+```
+
+The trained detector and real reference are saved in `outputs/train/model/`.
+
+## Test
+
+```bash
+python -m punctum evaluate --manifest /path/to/target.csv --data-root /path/to/dataset --weights outputs/train/model
+```
+
+Find per-video predictions in `outputs/evaluate/predictions.csv` and evaluation metrics in `outputs/evaluate/metrics.json`.
+
+## Encoder adapters
+
+Training and testing use V-JEPA 2.1 by default. The following entry point exports four dense token layers from any of the seven encoders evaluated in the paper.
+
+| Encoder | `--encoder` | Checkpoint |
+| --- | --- | --- |
+| [V-JEPA 2.1](https://github.com/facebookresearch/vjepa2) | `vjepa2b` | [ViT-G/16 2B 384](https://dl.fbaipublicfiles.com/vjepa2/vjepa2_1_vitG_384.pt) |
+| [DINOv2](https://github.com/facebookresearch/dinov2) | `dinov2` | [ViT-g/14 with registers](https://dl.fbaipublicfiles.com/dinov2/dinov2_vitg14/dinov2_vitg14_reg4_pretrain.pth) |
+| [I-JEPA](https://github.com/facebookresearch/ijepa) | `ijepa` | [ViT-g/16 IN22K 600e](https://dl.fbaipublicfiles.com/ijepa/IN22K-vit.g.16-600e.pth.tar) |
+| OpenCLIP | `openclip` | [ViT-g/14 LAION-2B](https://huggingface.co/laion/CLIP-ViT-g-14-laion2B-s12B-b42K/tree/main) |
+| [InternVideo2](https://github.com/OpenGVLab/InternVideo) | `internvideo2` | [Stage2 1B 224p f4](https://huggingface.co/OpenGVLab/InternVideo2-Stage2_1B-224p-f4) |
+| VideoMAEv2 | `videomaev2` | [ViT-g/14 Giant](https://huggingface.co/OpenGVLab/VideoMAEv2-giant/tree/main) |
+| [X-CLIP](https://github.com/microsoft/VideoX/tree/master/X-CLIP) | `xclip` | [ViT-L/14 K600 8 frames](https://drive.google.com/file/d/1FV8C1INuM91sLAN4ImjzePLIlpMSihwV/view) |
+
+Use a local checkout for a source repository. For OpenCLIP and VideoMAEv2, download the model snapshot with its configuration and modeling files and pass its `model.safetensors` path. InternVideo2 requires access to the linked Hugging Face model.
+
+```bash
+git clone https://github.com/facebookresearch/dinov2.git external/dinov2
+python -m punctum.encoders --encoder dinov2 --video /path/to/video.mp4 --checkpoint /path/to/dinov2_vitg14_reg4_pretrain.pth --source external/dinov2 --output outputs/dinov2_features.npz
+```
+
+## License
+
+[Apache License 2.0](LICENSE)

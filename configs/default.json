@@ -1,0 +1,7 @@
+{
+  "weights": "weights/punctum",
+  "vjepa_repo": "external/vjepa2",
+  "cache": "outputs/features",
+  "device": "cuda:0",
+  "workers": 2
+}
