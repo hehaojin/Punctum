@@ -90,14 +90,11 @@ python -m punctum.encoders --encoder dinov2 --video /path/to/video.mp4 --checkpo
 如果你在研究中使用本项目的代码或 Punctum 方法，请引用以下论文。
 
 ```bibtex
-@misc{he2026punctumselectivetokenextraction,
-    title={Punctum: Selective Token Extraction and Evidence Adaptation for AI-Generated Video Detection},
-    author={Haojin He and Hao Tan and Zichang Tan and Ajian Liu and Sergio Escalera and Jun Wan},
-    year={2026},
-    eprint={2612.05684},
-    archivePrefix={arXiv},
-    primaryClass={cs.CV},
-    url={https://arxiv.org/abs/2612.05684},
+@article{he2026punctum,
+  title={Punctum: Selective Token Extraction and Evidence Adaptation for AI-Generated Video Detection},
+  author={He, Haojin and Tan, Hao and Tan, Zichang and Liu, Ajian and Escalera, Sergio and Wan, Jun},
+  journal={arXiv preprint arXiv:2612.05684},
+  year={2026}
 }
 ```
 
