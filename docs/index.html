@@ -3,13 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (() => {
+      const smallTouchScreen = Math.min(screen.width, screen.height) <= 600
+        && (navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches);
+      if (!smallTouchScreen || !CSS.supports('zoom', '0.5')) return;
+
+      const root = document.documentElement;
+      const layoutWidth = 1280;
+      const updateScale = () => {
+        root.style.setProperty('--phone-page-scale', String(Math.min(1, innerWidth / layoutWidth)));
+      };
+
+      root.style.setProperty('--phone-layout-width', layoutWidth + 'px');
+      root.classList.add('phone-desktop');
+      updateScale();
+      addEventListener('resize', updateScale);
+    })();
+  </script>
   <title>Punctum — Selective Token Extraction &amp; Evidence Adaptation for AI-Generated Video Detection</title>
   <meta name="description" content="Punctum detects AI-generated video using just 1.4% of frozen visual encoder tokens through selective spatiotemporal extraction, context-guided adaptation, and real-reference scoring." />
   <link rel="icon" href="assets/icon.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=3" />
+  <link rel="stylesheet" href="css/styles.css?v=4" />
 </head>
 <body>
   <main id="top">
@@ -449,6 +467,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/app.bundle.js?v=2" defer></script>
+  <script src="js/app.bundle.js?v=4" defer></script>
 </body>
 </html>

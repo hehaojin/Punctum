@@ -1,5 +1,36 @@
 // Punctum Homepage — Standalone Shareable Bundle (works via file:// double-click AND any HTTP/HTTPS host)
 (function () {
+  const phoneLayout = document.documentElement.classList.contains('phone-desktop');
+
+  function layoutScale() {
+    return phoneLayout
+      ? Number(document.documentElement.style.getPropertyValue('--phone-page-scale')) || 1
+      : 1;
+  }
+
+  function layoutSize(element) {
+    const { width, height } = element.getBoundingClientRect();
+    const scale = layoutScale();
+    return { width: width / scale, height: height / scale };
+  }
+
+  function layoutPoint(event, element) {
+    const rect = element.getBoundingClientRect();
+    const scale = layoutScale();
+    return {
+      x: (event.clientX - rect.left) / scale,
+      y: (event.clientY - rect.top) / scale,
+      width: rect.width / scale,
+      height: rect.height / scale
+    };
+  }
+
+  function canvasPixelRatio() {
+    const pixelRatio = window.devicePixelRatio || 1;
+    const pageScale = window.visualViewport?.scale || 1;
+    return Math.min(phoneLayout ? Math.max(1, pixelRatio * pageScale * layoutScale()) : pixelRatio, 2);
+  }
+
   const __data = (function () {
 // ============================================================================
 // Punctum — Verified Paper & Supplement Data (CVPR Manuscript)
@@ -716,8 +747,8 @@ function initTokenExplorer() {
   let inView = true;
 
   function resize() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = layoutSize(canvas);
+    const dpr = canvasPixelRatio();
     canvasW = rect.width;
     canvasH = rect.height;
     if (canvasW < 10 || canvasH < 10) return;
@@ -954,7 +985,7 @@ function initTokenExplorer() {
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (isDragging) tiltAngle = Math.max(-1.0, Math.min(1.0, (e.clientX - dragStartX) / 140));
+    if (isDragging) tiltAngle = Math.max(-1.0, Math.min(1.0, (e.clientX - dragStartX) / (140 * layoutScale())));
     else {
       const rect = canvas.getBoundingClientRect();
       tiltAngle = (((e.clientX - rect.left) / rect.width) - 0.5) * 0.45;
@@ -1070,8 +1101,8 @@ function initSlide1PortraitOverlay() {
   let w = 0, h = 0, inView = true;
 
   function syncSize() {
-    const rect = c.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = layoutSize(c);
+    const dpr = canvasPixelRatio();
     w = rect.width; h = rect.height;
     if (w < 10 || h < 10) return;
     c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr);
@@ -1195,13 +1226,16 @@ function initSlide1PortraitOverlay() {
 function initSlide2OneShotDumbbell() {
   const c = document.getElementById('hlCanvas2');
   if (!c) return () => {};
+  // Match the backbone order in Figure 1 of the paper.
+  const figureOrder = ['vjepa', 'dinov2', 'ijepa', 'openclip', 'internvideo2', 'videomaev2', 'xclip'];
+  const chartEncoders = figureOrder.map(id => ENCODERS.find(encoder => encoder.id === id));
   const ctx = c.getContext('2d');
   let startTs = performance.now();
   let cw = 0, ch = 0, inView = true;
 
   function syncSize() {
-    const rect = c.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = layoutSize(c);
+    const dpr = canvasPixelRatio();
     cw = rect.width; ch = rect.height;
     if (cw < 10 || ch < 10) return;
     c.width = Math.floor(cw * dpr); c.height = Math.floor(ch * dpr);
@@ -1223,7 +1257,7 @@ function initSlide2OneShotDumbbell() {
       const padR = Math.max(138, w * 0.18);
       const padT = 42, padB = 34;
       const plotW = w - padL - padR;
-      const rowStep = (h - padT - padB) / ENCODERS.length;
+      const rowStep = (h - padT - padB) / chartEncoders.length;
       const xMap = (auc) => padL + ((auc - 40) / 60) * plotW;
 
       ctx.font = '500 11.5px "Inter", sans-serif';
@@ -1246,7 +1280,7 @@ function initSlide2OneShotDumbbell() {
         ctx.fillText(`${val}%`, x, h - 12);
       });
 
-      ENCODERS.forEach((enc, i) => {
+      chartEncoders.forEach((enc, i) => {
         const y = padT + i * rowStep + rowStep * 0.5;
         const p = easeOutQuart((elapsed - i * 0.09) / 0.95);
         const curAuc = enc.baseline + (enc.punctum - enc.baseline) * p;
@@ -1258,7 +1292,7 @@ function initSlide2OneShotDumbbell() {
         ctx.fillText(enc.name, padL - 18, y + 4);
 
         ctx.fillStyle = '#86868b'; ctx.font = '400 10.5px "JetBrains Mono", monospace';
-        ctx.fillText(enc.baseline.toFixed(1), x0 - 10, y + 3.5);
+        ctx.fillText(enc.baseline.toFixed(2), x0 - 10, y + 3.5);
 
         ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y);
         ctx.strokeStyle = '#0071e3'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.stroke();
@@ -1313,8 +1347,8 @@ function initSlide3CleanRealSpace() {
   let cw = 0, ch = 0, inView = true;
 
   function syncSize() {
-    const rect = c.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = layoutSize(c);
+    const dpr = canvasPixelRatio();
     cw = rect.width; ch = rect.height;
     if (cw < 10 || ch < 10) return;
     c.width = Math.floor(cw * dpr); c.height = Math.floor(ch * dpr);
@@ -2384,8 +2418,8 @@ function initEncoderStudio() {
   let curPunctum = 95.79;
 
   function syncSize() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = layoutSize(canvas);
+    const dpr = canvasPixelRatio();
     cw = rect.width; ch = rect.height;
     if (cw < 40 || ch < 40) return;
     canvas.width = Math.floor(cw * dpr);
@@ -2442,7 +2476,7 @@ function initEncoderStudio() {
   });
   canvas.addEventListener('pointermove', (e) => {
     if (isDragging) {
-      tiltAngle = Math.max(-1, Math.min(1, (e.clientX - dragStartX) / 140));
+      tiltAngle = Math.max(-1, Math.min(1, (e.clientX - dragStartX) / (140 * layoutScale())));
     } else {
       const rect = canvas.getBoundingClientRect();
       tiltAngle = (((e.clientX - rect.left) / rect.width) - 0.5) * 0.42;
@@ -3721,8 +3755,8 @@ function initReference3D() {
   let cw = 0, ch = 0, inView = true;
 
   function resize() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = layoutSize(canvas);
+    const dpr = canvasPixelRatio();
     cw = rect.width; ch = rect.height;
     if (cw < 10 || ch < 10) return;
     canvas.width = Math.max(1, Math.floor(cw * dpr));
@@ -3820,7 +3854,7 @@ function initReference3D() {
     if (!inView || w < 10 || h < 10) { requestAnimationFrame(render); return; }
 
     // Keep the expanded step stationary while reading the stacked layout.
-    if (!dragging && !compactReference.matches) {
+    if (!dragging && (phoneLayout || !compactReference.matches)) {
       stageElapsed += dt;
       if (stageElapsed >= STAGE_DURATION) {
         setStage(stage + 1, 0);
@@ -3998,8 +4032,8 @@ function initReference3D() {
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    yaw += (e.clientX - lastX) * 0.008;
-    pitch = Math.max(-1.05, Math.min(0.28, pitch + (e.clientY - lastY) * 0.006));
+    yaw += (e.clientX - lastX) * 0.008 / layoutScale();
+    pitch = Math.max(-1.05, Math.min(0.28, pitch + (e.clientY - lastY) * 0.006 / layoutScale()));
     lastX = e.clientX; lastY = e.clientY;
   });
   canvas.addEventListener('lostpointercapture', () => { dragging = false; });
@@ -4176,7 +4210,7 @@ function initWhyCharts() {
     if (allCards.length >= originals.length * 2) {
       loopWidth = allCards[originals.length].offsetLeft - allCards[0].offsetLeft;
     }
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = canvasPixelRatio();
     items.forEach((it) => {
       it.left = it.card.offsetLeft;
       it.width = it.card.offsetWidth;
@@ -4229,61 +4263,61 @@ function initWhyCharts() {
 
     if (it.type === 'table4') {
       c.addEventListener('pointermove', (e) => {
-        const rect = c.getBoundingClientRect();
-        const my = e.clientY - rect.top;
+        const point = layoutPoint(e, c);
+        const my = point.y;
         const padT = 18, padB = 26;
-        if (my >= padT && my <= rect.height - padB) {
-          t4HoverRow = Math.max(0, Math.min(sortedT4.length - 1, Math.floor(((my - padT) / (rect.height - padT - padB)) * sortedT4.length)));
+        if (my >= padT && my <= point.height - padB) {
+          t4HoverRow = Math.max(0, Math.min(sortedT4.length - 1, Math.floor(((my - padT) / (point.height - padT - padB)) * sortedT4.length)));
         } else { t4HoverRow = -1; }
       });
       c.addEventListener('pointerleave', () => { t4HoverRow = -1; });
     } else if (it.type === 'table5') {
       c.addEventListener('click', (e) => {
-        const rect = c.getBoundingClientRect();
-        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const point = layoutPoint(e, c);
+        const mx = point.x, my = point.y;
         if (my <= 32) {
-          const idx = Math.max(0, Math.min(4, Math.floor((mx / rect.width) * 5)));
+          const idx = Math.max(0, Math.min(4, Math.floor((mx / point.width) * 5)));
           t5LockedScorer = idx;
         }
       });
       c.addEventListener('pointermove', (e) => {
-        const rect = c.getBoundingClientRect();
-        const my = e.clientY - rect.top;
+        const point = layoutPoint(e, c);
+        const my = point.y;
         const padT = 54, padB = 42;
-        if (my >= padT && my <= rect.height - padB) {
-          t5HoverHead = Math.max(0, Math.min(2, Math.floor(((my - padT) / (rect.height - padT - padB)) * 3)));
+        if (my >= padT && my <= point.height - padB) {
+          t5HoverHead = Math.max(0, Math.min(2, Math.floor(((my - padT) / (point.height - padT - padB)) * 3)));
         } else { t5HoverHead = -1; }
       });
       c.addEventListener('pointerleave', () => { t5HoverHead = -1; });
     } else if (it.type === 'fig3') {
       c.addEventListener('pointermove', (e) => {
-        const rect = c.getBoundingClientRect();
+        const point = layoutPoint(e, c);
         const padL = 40, padR = 46;
-        const u = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
+        const u = Math.max(0, Math.min(1, (point.x - padL) / Math.max(1, point.width - padL - padR)));
         fig3HoverIdx = Math.round(u * (FIG3_DATA.length - 1));
       });
       c.addEventListener('pointerleave', () => { fig3HoverIdx = -1; });
     } else if (it.type === 'fig4') {
       c.addEventListener('pointermove', (e) => {
-        const rect = c.getBoundingClientRect();
+        const point = layoutPoint(e, c);
         const padL = 38, padR = 10;
-        const u = (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR);
+        const u = (point.x - padL) / Math.max(1, point.width - padL - padR);
         if (u >= 0 && u <= 1) fig4HoverIdx = Math.min(FIG4_PARTITIONS.length - 1, Math.floor(u * FIG4_PARTITIONS.length));
         else fig4HoverIdx = -1;
       });
       c.addEventListener('pointerleave', () => { fig4HoverIdx = -1; });
     } else if (it.type === 'tableS2') {
       c.addEventListener('pointermove', (e) => {
-        const rect = c.getBoundingClientRect();
-        const my = e.clientY - rect.top;
-        s2HoverPair = my < rect.height * 0.48 ? 0 : 1;
+        const point = layoutPoint(e, c);
+        const my = point.y;
+        s2HoverPair = my < point.height * 0.48 ? 0 : 1;
       });
       c.addEventListener('pointerleave', () => { s2HoverPair = -1; });
     } else if (it.type === 'tableS5') {
       c.addEventListener('pointermove', (e) => {
-        const rect = c.getBoundingClientRect();
+        const point = layoutPoint(e, c);
         const padL = 38, padR = 18;
-        const u = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
+        const u = Math.max(0, Math.min(1, (point.x - padL) / Math.max(1, point.width - padL - padR)));
         s5HoverIdx = Math.round(u * (TABLE_S5_REFSIZE.length - 1));
       });
       c.addEventListener('pointerleave', () => { s5HoverIdx = -1; });
@@ -4337,8 +4371,8 @@ function initWhyCharts() {
 
   window.addEventListener('pointermove', (e) => {
     if (!isDragging) return;
-    const dxTotal = e.clientX - dragStartX;
-    if (!dragActive && Math.abs(dxTotal) > 5) {
+    const dxTotal = (e.clientX - dragStartX) / layoutScale();
+    if (!dragActive && Math.abs(e.clientX - dragStartX) > 5) {
       dragActive = true;
       if (wrap) wrap.classList.add('is-dragging');
     }
@@ -4346,7 +4380,7 @@ function initWhyCharts() {
 
     const now = performance.now();
     const dtMove = Math.max(0.004, (now - lastDragTime) / 1000);
-    const stepDx = e.clientX - lastDragX;
+    const stepDx = (e.clientX - lastDragX) / layoutScale();
     velocityPxPerSec = velocityPxPerSec * 0.45 + (-stepDx / dtMove) * 0.55;
     lastDragX = e.clientX;
     lastDragTime = now;
@@ -4968,8 +5002,8 @@ function initHeroFlutedGlass() {
   let targetMx = 0, targetMy = 0, mx = 0, my = 0;
 
   function syncSize() {
-    const rect = backdrop.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = layoutSize(backdrop);
+    const dpr = canvasPixelRatio();
     cw = rect.width;
     ch = rect.height;
     if (cw < 20 || ch < 20) return;
