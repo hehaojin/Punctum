@@ -3673,8 +3673,8 @@ function initReference3D() {
   let lastX = 0;
   let lastY = 0;
 
-  // Continuous dt-driven auto-loop across stages 0 -> 1 -> 2 -> 3 -> 0 (NEVER permanently stops!)
-  const STAGE_DURATION = 2.75; // seconds per stage
+  const compactReference = window.matchMedia('(max-width: 1068px)');
+  const STAGE_DURATION = 2.75; // seconds per stage on desktop
   let stageElapsed = 0;
   let entranceClock = 0;
   let lastTs = performance.now();
@@ -3685,7 +3685,11 @@ function initReference3D() {
   const probeLabel = document.getElementById('refProbeLabel');
 
   function updateUI() {
-    accPills.forEach((p, i) => p.classList.toggle('active', i === stage));
+    accPills.forEach((pill, i) => {
+      const expanded = i === stage;
+      pill.classList.toggle('active', expanded);
+      pill.setAttribute('aria-expanded', String(expanded));
+    });
     const isAI = probeType === 'ai';
     if (probeDot) probeDot.style.background = isAI ? '#d45d2a' : '#059669';
     if (probeLabel) probeLabel.textContent = isAI ? 'Test video (AI)' : 'Test video (Real)';
@@ -3693,7 +3697,7 @@ function initReference3D() {
 
   function setStage(idx, extraHoldSec = 0) {
     stage = ((idx % 4) + 4) % 4;
-    stageElapsed = -extraHoldSec; // negative hold gives user breathing room on click, then auto-loops seamlessly!
+    stageElapsed = -extraHoldSec;
     if (stage === 0) entranceClock = 0;
     updateUI();
   }
@@ -3737,7 +3741,8 @@ function initReference3D() {
     const z2 = y * sp + z1 * cp;
     const fov = 4.9;
     const scale = Math.min(w, h) * 0.255 * (fov / (fov + z2 + 2.4));
-    return { sx: w * 0.49 + shiftX + x1 * scale, sy: h * 0.48 - y2 * scale, z: z2, scale };
+    const offsetY = w < 500 ? calAlpha * 52 : 0;
+    return { sx: w * 0.49 + shiftX + x1 * scale, sy: h * 0.48 + offsetY - y2 * scale, z: z2, scale };
   }
 
   function drawGeodesicRing(w, h, shiftX, rx, ry, rz, plane, strokeStyle) {
@@ -3814,8 +3819,8 @@ function initReference3D() {
     const w = cw, h = ch;
     if (!inView || w < 10 || h < 10) { requestAnimationFrame(render); return; }
 
-    // Continuous endless 4-stage auto-loop (pauses gently only while user drags the 3D view!)
-    if (!dragging) {
+    // Keep the expanded step stationary while reading the stacked layout.
+    if (!dragging && !compactReference.matches) {
       stageElapsed += dt;
       if (stageElapsed >= STAGE_DURATION) {
         setStage(stage + 1, 0);
@@ -3831,7 +3836,7 @@ function initReference3D() {
     probeMorph = lerp(probeMorph, probeType === 'ai' ? 1 : 0, 5.8);
     probeAlpha = lerp(probeAlpha, stage >= 2 ? 1 : 0, 5.0);
     rayProg = lerp(rayProg, stage >= 2 ? 1 : 0, 3.8);
-    manifoldShiftX = lerp(manifoldShiftX, stage === 3 ? 54 : 0, 4.2);
+    manifoldShiftX = lerp(manifoldShiftX, stage === 3 && w >= 500 ? 54 : 0, 4.2);
     calAlpha = lerp(calAlpha, stage === 3 ? 1 : 0, 5.0);
     calBarProg = lerp(calBarProg, stage === 3 ? 1 : 0, 3.6);
 
@@ -3997,7 +4002,7 @@ function initReference3D() {
     pitch = Math.max(-1.05, Math.min(0.28, pitch + (e.clientY - lastY) * 0.006));
     lastX = e.clientX; lastY = e.clientY;
   });
-  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('lostpointercapture', () => { dragging = false; });
 
   window.addEventListener('resize', resize);
   resize();

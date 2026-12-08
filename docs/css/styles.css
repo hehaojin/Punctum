@@ -1211,7 +1211,15 @@ code, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
   .enc-studio-head { flex-wrap: wrap; gap: 16px; }
   .enc-subtitle { white-space: normal; }
   .ftile-head { flex-wrap: wrap; align-items: flex-start; }
-  .hcard-split-video, .closer-panel { grid-template-columns: 1fr; height: auto; }
+  .hcard-split-video, .closer-panel { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .closer-left, .closer-right, .acc-list { height: auto; min-width: 0; }
+  .acc-list, .acc-pill, .acc-pill.active { flex: none; }
+  .closer-legend { flex-wrap: wrap; row-gap: 6px; }
+  .closer-canvas-wrap { flex: none; height: clamp(280px, 50vw, 420px); }
+  #refManifoldCanvas { touch-action: pan-y; }
+  .enc-seg { justify-content: center; border-radius: 22px; }
+  .enc-seg-thumb { display: none; }
+  .enc-tab.active { background: var(--page); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10); }
   .depth-top-bar { flex-wrap: wrap; }
   .depth-gallery-grid { grid-template-columns: 1fr; gap: 14px; }
   .depth-flow-bridge { flex-direction: row; justify-content: center; }
@@ -1229,4 +1237,22 @@ code, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
   .ftile, .ftile-grey { padding: 24px 18px; }
   .buy-pill { flex-direction: column; border-radius: 22px; align-items: flex-start; padding: 16px 18px; gap: 12px; }
   .depth-triptych { grid-template-columns: 1fr; }
+
+  .closer-panel { padding: 16px; gap: 16px; }
+  .acc-pill, .acc-pill.active { min-height: 48px; padding: 12px 14px; }
+  .acc-body { padding-left: 0; }
+  .acc-eq { max-width: 100%; overflow-wrap: anywhere; }
+  .closer-top-bar .seg-track { width: 100%; }
+  .closer-top-bar .seg-item { flex: 1; min-height: 40px; }
+
+  .enc-studio-head { padding: 16px; }
+  .enc-id-group { flex-basis: 100%; }
+  .enc-score-triplet { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); width: 100%; gap: 8px; }
+  .triplet-delta { grid-column: 1 / -1; justify-self: center; margin-bottom: 0; }
+  .enc-morph-wrap { padding-inline: 12px; }
+  .enc-stage-bar { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .enc-stage-bar .beat-pill { min-width: 0; max-width: 100%; }
+
+  .clean-table th.sticky-2, .clean-table td.sticky-2 { position: static; }
+  .wtile { flex-basis: calc(100vw - 2 * var(--gut)); padding: 18px 14px 14px; }
 }
